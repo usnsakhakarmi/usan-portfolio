@@ -1,5 +1,6 @@
 import Image from "next/image";
-import { ArrowRight } from "lucide-react";
+import type { ReactNode } from "react";
+import { ArrowRight, ChevronDown } from "lucide-react";
 import { getExperience, getProfile, type HomeSection } from "@/lib/content";
 import { formatDateRange, formatDuration, formatYearMonth } from "@/lib/format";
 import type { Experience } from "@/lib/schema";
@@ -8,8 +9,58 @@ import { Section } from "@/components/ui/section";
 import { TechList } from "@/components/content/tech-list";
 import { DurationUntilNow } from "@/components/content/duration-until-now";
 
-/** The home page shows the first few highlights per role; the resume shows all of them. */
-const HOME_HIGHLIGHTS = 3;
+function SkillChips({ skills, className }: { skills: string[]; className?: string }) {
+  return (
+    <ul aria-label="Skills" className={cn("flex flex-wrap gap-2", className)}>
+      {skills.map((skill) => (
+        <li
+          key={skill}
+          className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-2 px-3 py-1 text-xs font-medium"
+        >
+          <span aria-hidden="true" className="text-[0.625rem]">
+            ◆
+          </span>
+          {skill}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * The first highlight is the key achievement and always shows; the rest and the chips sit
+ * in a native <details> dropdown, so cards stay short and it works without JavaScript.
+ */
+function RoleHighlights({ highlights, chips }: { highlights: string[]; chips: ReactNode }) {
+  const [key, ...rest] = highlights;
+
+  return (
+    <>
+      <p className="mt-4 flex gap-3 text-sm text-fg">
+        <ArrowRight aria-hidden="true" className="mt-1 size-3.5 shrink-0 text-accent" />
+        <span>{key}</span>
+      </p>
+      <details className="group/details mt-4">
+        <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-full border border-border px-3 py-1 font-mono text-[0.6875rem] tracking-wide text-accent transition-colors hover:border-accent/60 [&::-webkit-details-marker]:hidden">
+          <span className="group-open/details:hidden">Show details</span>
+          <span className="hidden group-open/details:inline">Hide details</span>
+          <ChevronDown
+            aria-hidden="true"
+            className="size-3.5 transition-transform duration-300 group-open/details:rotate-180"
+          />
+        </summary>
+        {rest.length > 0 && (
+          <ul className="mt-4 list-disc space-y-2 pl-4 text-sm text-muted marker:text-accent">
+            {rest.map((highlight) => (
+              <li key={highlight}>{highlight}</li>
+            ))}
+          </ul>
+        )}
+        <div className="mt-4">{chips}</div>
+      </details>
+    </>
+  );
+}
 
 /*
  * Timeline geometry. Desktop rows are a [card | rail | year] grid that alternates sides; the
@@ -233,21 +284,19 @@ function SingleRoleCard({ job }: { job: Experience }) {
           </p>
         </div>
       </div>
-      <ul className="mt-5 space-y-2.5 text-sm text-muted">
-        {role.highlights.slice(0, HOME_HIGHLIGHTS).map((highlight) => (
-          <li key={highlight} className="flex gap-3">
-            <ArrowRight aria-hidden="true" className="mt-1 size-3.5 shrink-0 text-accent" />
-            <span>{highlight}</span>
-          </li>
-        ))}
-      </ul>
-      <TechList items={job.tech} className="mt-6" />
+      <RoleHighlights
+        highlights={role.highlights}
+        chips={
+          role.skills.length > 0 ? (
+            <SkillChips skills={role.skills} />
+          ) : (
+            <TechList items={job.tech} />
+          )
+        }
+      />
     </article>
   );
 }
-
-/** Highlights shown per role on a promotion card, which lists several roles. */
-const PROMOTION_HIGHLIGHTS = 2;
 
 /** One company, several titles: a small inner timeline, newest role first. */
 function PromotionCard({ job }: { job: Experience }) {
@@ -307,26 +356,10 @@ function PromotionCard({ job }: { job: Experience }) {
                     <DurationUntilNow start={role.start} />
                   )}
                 </p>
-                <div className="mt-3 space-y-2 text-sm text-muted">
-                  {role.highlights.slice(0, PROMOTION_HIGHLIGHTS).map((highlight) => (
-                    <p key={highlight}>{highlight}</p>
-                  ))}
-                </div>
-                {role.skills.length > 0 && (
-                  <ul aria-label="Skills" className="mt-4 flex flex-wrap gap-2">
-                    {role.skills.map((skill) => (
-                      <li
-                        key={skill}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-2 px-3 py-1 text-xs font-medium"
-                      >
-                        <span aria-hidden="true" className="text-[0.625rem]">
-                          ◆
-                        </span>
-                        {skill}
-                      </li>
-                    ))}
-                  </ul>
-                )}
+                <RoleHighlights
+                  highlights={role.highlights}
+                  chips={role.skills.length > 0 && <SkillChips skills={role.skills} />}
+                />
               </div>
             </li>
           );

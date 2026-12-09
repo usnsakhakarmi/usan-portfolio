@@ -446,3 +446,44 @@
 .nav-link[aria-current]::after {
   transform: scaleX(1);
 }
+
+/* Tech stack marquee. Without motion the chips simply wrap and the duplicate list is hidden. */
+.marquee-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.marquee-copy {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .marquee {
+    overflow: hidden;
+    padding-block: 0.25rem;
+    mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+  }
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marquee calc(var(--count, 15) * 2.6s) linear infinite;
+  }
+  .marquee-reverse {
+    animation-direction: reverse;
+  }
+  .marquee:hover .marquee-track {
+    animation-play-state: paused;
+  }
+  .marquee-group {
+    flex-wrap: nowrap;
+    padding-right: 0.75rem;
+  }
+  .marquee-copy {
+    display: flex;
+  }
+  @keyframes marquee {
+    to {
+      translate: -50% 0;
+    }
+  }
+}

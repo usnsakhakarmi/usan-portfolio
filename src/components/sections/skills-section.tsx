@@ -1,5 +1,7 @@
+import type { CSSProperties } from "react";
 import { getSkills, getStrengths, type HomeSection } from "@/lib/content";
-import { delay } from "@/lib/utils";
+import { getTechIcon } from "@/lib/tech-icons";
+import { cn, delay } from "@/lib/utils";
 import { Section } from "@/components/ui/section";
 
 export function SkillsSection({ index, title, subtitle }: Omit<HomeSection, "id">) {
@@ -38,30 +40,68 @@ export function SkillsSection({ index, title, subtitle }: Omit<HomeSection, "id"
           >
             Tech stack
           </h3>
-          <ul className="mt-5 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-6 space-y-4" data-reveal="fade">
             {groups.map((group, i) => (
-              <li key={group.group} data-reveal style={delay(80 * i, "reveal")}>
-                <div className="group h-full rounded-2xl border border-border bg-surface p-6 transition-[border-color,box-shadow,translate,background-color] duration-300 hover:-translate-y-1 hover:border-accent/50 hover:bg-[color-mix(in_oklch,var(--accent)_5%,var(--surface))] hover:shadow-[0_24px_50px_-28px_var(--accent)]">
-                  <p aria-hidden="true" className="font-mono text-[0.625rem] text-accent">
-                    {String(i + 1).padStart(2, "0")}
-                  </p>
-                  <h4 className="mt-2 font-display text-xl font-bold">{group.group}</h4>
-                  <ul aria-label={group.group} className="mt-5 flex flex-wrap gap-2">
-                    {group.items.map((item) => (
-                      <li
-                        key={item}
-                        className="rounded-full border border-border bg-surface-2 px-3 py-1 text-xs transition-[border-color,color,translate] duration-200 hover:-translate-y-0.5 hover:border-accent/60 hover:text-accent"
-                      >
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </li>
+              <TechRow
+                key={group.group}
+                label={group.group}
+                items={group.items}
+                reverse={i % 2 === 1}
+              />
             ))}
-          </ul>
+          </div>
         </>
       )}
     </Section>
+  );
+}
+
+function TechChip({ name }: { name: string }) {
+  const icon = getTechIcon(name);
+
+  return (
+    <li className="flex shrink-0 items-center gap-2.5 rounded-xl border border-border bg-surface px-4 py-2.5 text-sm font-medium whitespace-nowrap transition-[border-color,translate] duration-200 hover:-translate-y-0.5 hover:border-accent/60">
+      {icon ? (
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          className="size-5 shrink-0"
+          fill={icon.color ?? "currentColor"}
+        >
+          <path d={icon.path} />
+        </svg>
+      ) : (
+        <span
+          aria-hidden="true"
+          className="flex size-5 shrink-0 items-center justify-center rounded-md border border-border font-mono text-[0.5625rem] text-muted"
+        >
+          {"</>"}
+        </span>
+      )}
+      {name}
+    </li>
+  );
+}
+
+/**
+ * One endlessly scrolling row. The list is rendered twice and the track slides by half its
+ * width, so the loop is seamless. With reduced motion the row wraps instead (see globals.css).
+ */
+function TechRow({ label, items, reverse }: { label: string; items: string[]; reverse: boolean }) {
+  return (
+    <div className="marquee" style={{ "--count": items.length } as CSSProperties}>
+      <div className={cn("marquee-track", reverse && "marquee-reverse")}>
+        <ul aria-label={label} className="marquee-group">
+          {items.map((item) => (
+            <TechChip key={item} name={item} />
+          ))}
+        </ul>
+        <ul aria-hidden="true" className="marquee-group marquee-copy">
+          {items.map((item) => (
+            <TechChip key={item} name={item} />
+          ))}
+        </ul>
+      </div>
+    </div>
   );
 }

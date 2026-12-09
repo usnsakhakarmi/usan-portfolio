@@ -2,38 +2,85 @@ import type { SkillGroup, Strength } from "@/lib/schema";
 
 /** Core strengths, self-rated 0–100. Shown as bars in two columns. */
 export const strengths: Strength[] = [
-  { name: "Test Automation", level: 92 },
-  { name: "Manual & Exploratory Testing", level: 95 },
+  { name: "QA Engineering (Manual & Exploratory)", level: 95 },
   { name: "Full-stack Web Development", level: 85 },
-  { name: "API Testing & Debugging", level: 90 },
-  { name: "Problem Solving", level: 93 },
-  { name: "Communication & Teamwork", level: 88 },
+  { name: "DevOps & Infrastructure (Docker, Kubernetes, Linux)", level: 80 },
+  { name: "Networking & Security Testing", level: 78 },
 ];
 
-/** Tech stack cards, in display order. */
+/**
+ * Tech stack. Each group is one scrolling row of chips. Logos come from
+ * src/lib/tech-icons.ts; anything without one gets a generic code icon.
+ */
 export const skills: SkillGroup[] = [
   {
-    group: "Testing & QA",
-    items: ["Playwright", "Cypress", "Postman", "k6", "JMeter", "Locust"],
+    group: "Testing & tools",
+    items: [
+      "Playwright",
+      "Cypress",
+      "Postman",
+      "k6",
+      "JMeter",
+      "Locust",
+      "Git",
+      "GitHub",
+      "GitLab",
+      "Jira",
+      "Grafana",
+      "Wazuh",
+      "DBeaver",
+      "Webhooks",
+      "OAuth",
+    ],
   },
   {
-    group: "Test Management",
-    items: ["Test planning", "Test case design", "Bug reporting", "Test summary reports"],
+    group: "Languages, databases & infrastructure",
+    items: [
+      "JavaScript",
+      "TypeScript",
+      "Java",
+      "C",
+      "HTML",
+      "CSS",
+      "PostgreSQL",
+      "MySQL",
+      "MSSQL",
+      "Oracle Database",
+      "MongoDB",
+      "DynamoDB",
+      "Aurora",
+      "Redis",
+      "Apache Kafka",
+      "Docker",
+      "Kubernetes",
+      "AWS Lambda",
+      "Linux",
+    ],
   },
   {
-    group: "Programming",
-    items: ["JavaScript", "TypeScript", "Java", "C", "HTML", "CSS"],
-  },
-  {
-    group: "Database",
-    items: ["PostgreSQL", "MySQL", "MongoDB", "DynamoDB"],
-  },
-  {
-    group: "DevOps & Cloud",
-    items: ["Docker", "Kubernetes", "AWS Lambda", "Linux"],
-  },
-  {
-    group: "Tools & Workflow",
-    items: ["Git", "GitLab", "Jira"],
+    group: "Practices & soft skills",
+    items: [
+      "Test Automation",
+      "Functional Testing",
+      "API Testing",
+      "Regression Testing",
+      "E2E Testing",
+      "Load Testing",
+      "Page Object Model",
+      "RBAC",
+      "Test Planning",
+      "Test Case Design",
+      "Bug Tracking",
+      "STLC",
+      "Agile",
+      "Log Analysis",
+      "Problem Solving",
+      "Team Leadership",
+      "Mentoring",
+      "Teaching",
+      "Team Coordination",
+      "Technical Guidance",
+      "Communication",
+    ],
   },
 ];
