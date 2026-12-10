@@ -5,17 +5,22 @@ import { cn } from "@/lib/utils";
 type NowCardProps = {
   items: Profile["now"];
   stats: Stat[];
+  /** Wide layout: items side by side from md up, bigger stats. */
+  wide?: boolean;
 };
 
 /** "What I'm doing now" plus counted stats. Renders nothing when both are empty. */
-export function NowCard({ items, stats }: NowCardProps) {
+export function NowCard({ items, stats, wide = false }: NowCardProps) {
   if (items.length === 0 && stats.length === 0) return null;
 
   return (
     <section
       aria-labelledby={items.length > 0 ? "now-heading" : undefined}
       aria-label={items.length > 0 ? undefined : "At a glance"}
-      className="rounded-2xl border border-border bg-surface p-6 shadow-2xl shadow-black/40"
+      className={cn(
+        "rounded-2xl border border-border bg-surface p-6 shadow-2xl shadow-black/40",
+        wide && "flex h-full flex-col justify-between md:p-8",
+      )}
     >
       {items.length > 0 && (
         <>
@@ -25,7 +30,7 @@ export function NowCard({ items, stats }: NowCardProps) {
           >
             What I&apos;m doing now
           </h2>
-          <ul className="mt-5 space-y-4">
+          <ul className={cn("mt-5", wide ? "grid gap-5 md:grid-cols-3" : "space-y-4")}>
             {items.map((item, i) => (
               <li key={item.title} className="flex gap-3">
                 <span
@@ -55,7 +60,14 @@ export function NowCard({ items, stats }: NowCardProps) {
           {stats.map((stat) => (
             <div key={stat.label} className="flex flex-col-reverse">
               <dt className="mt-1 text-xs text-muted">{stat.label}</dt>
-              <dd className="font-display text-3xl font-bold tracking-tight">{stat.value}</dd>
+              <dd
+                className={cn(
+                  "font-display font-bold tracking-tight",
+                  wide ? "text-4xl md:text-5xl" : "text-3xl",
+                )}
+              >
+                {stat.value}
+              </dd>
             </div>
           ))}
         </dl>

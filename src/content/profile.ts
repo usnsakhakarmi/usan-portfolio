@@ -5,7 +5,7 @@ export const profile: ProfileInput = {
   title: "QA Engineer & Freelance Full-Stack Developer",
   roles: ["QA Engineer", "Full-stack Developer", "Freelancer"],
   intro:
-    "I test software like a skeptic and build it like a craftsman. By day I'm a QA Engineer making sure products ship bug-free; on the side I design and develop full-stack web apps for clients.",
+    "I test software like a skeptic and build it like a craftsman. By day I'm a QA Engineer making sure products ship bug-free, on the side I design and develop full-stack web apps for clients.",
   about: [
     "I'm a Software QA Engineer with hands-on experience testing cybersecurity and analytics platforms, and now fintech and payroll workflows. I focus on robust software delivery through comprehensive testing across functional validation, API testing and database verification.",
     "With a strong foundation in both manual and automated testing, I've worked on multiple critical projects, collaborating closely with development teams to catch defects early and maintain product quality. I'm always learning; right now that means exploring AI agents for software testing.",

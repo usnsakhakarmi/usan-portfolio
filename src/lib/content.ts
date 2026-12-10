@@ -58,7 +58,7 @@ const homeSections = [
   {
     id: "education",
     title: "Education",
-    subtitle: "degrees, schooling & always-learning",
+    subtitle: "degrees, schooling & always learning",
     navLabel: "Education",
     hasContent: education.length > 0,
   },
@@ -72,7 +72,7 @@ const homeSections = [
   {
     id: "work",
     title: "Projects",
-    subtitle: "things I've shipped — and tested to death",
+    subtitle: "things I've shipped and tested to death",
     navLabel: "Projects",
     hasContent: projects.length > 0,
   },

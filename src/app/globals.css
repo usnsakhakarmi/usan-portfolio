@@ -487,3 +487,49 @@
     }
   }
 }
+
+/* Gradient ring around the hero photo; it turns slowly where motion is allowed. */
+@property --ring-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.photo-ring {
+  background: conic-gradient(
+    from var(--ring-angle),
+    var(--accent),
+    var(--pink),
+    color-mix(in oklch, var(--accent) 20%, transparent),
+    var(--accent)
+  );
+}
+@media (prefers-reduced-motion: no-preference) {
+  .photo-ring {
+    animation: ring-turn 8s linear infinite;
+  }
+  @keyframes ring-turn {
+    to {
+      --ring-angle: 360deg;
+    }
+  }
+}
+
+/* Small dot pattern used behind the hero photo. */
+.dot-grid {
+  background-image: radial-gradient(
+    color-mix(in oklch, var(--accent) 55%, transparent) 1.2px,
+    transparent 1.2px
+  );
+  background-size: 14px 14px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .spin-slow {
+    animation: spin-slow 18s linear infinite;
+  }
+  @keyframes spin-slow {
+    to {
+      rotate: 360deg;
+    }
+  }
+}

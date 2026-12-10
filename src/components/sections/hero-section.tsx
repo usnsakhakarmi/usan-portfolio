@@ -1,5 +1,12 @@
+import Image from "next/image";
 import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
-import { getHeroStats, getProfile, getSocials, type HomeSection } from "@/lib/content";
+import {
+  getExperience,
+  getHeroStats,
+  getProfile,
+  getSocials,
+  type HomeSection,
+} from "@/lib/content";
 import { Container } from "@/components/ui/container";
 import { ProfileCodeCard } from "@/components/content/profile-code-card";
 import { NowCard } from "@/components/content/now-card";
@@ -22,6 +29,7 @@ export function HeroSection({ title }: Omit<HomeSection, "id">) {
   const socials = getSocials();
   const firstName = profile.name.split(" ")[0] ?? profile.name;
   const restOfName = profile.name.slice(firstName.length);
+  const currentJob = getExperience().find((job) => job.end === null);
 
   const facts = [
     profile.location && { label: "Location", value: profile.location },
@@ -137,40 +145,107 @@ export function HeroSection({ title }: Omit<HomeSection, "id">) {
           </div>
         </div>
 
-        <div className="relative lg:col-span-5 lg:pt-6">
-          {/* Soft violet/pink glow behind the cards. */}
+        <div className="relative lg:col-span-5 lg:pt-10">
+          {/* Soft violet/pink glow behind the portrait. */}
           <div
             aria-hidden="true"
             className="glow-breathe pointer-events-none absolute -inset-x-16 -top-24 bottom-0 bg-[radial-gradient(closest-side,color-mix(in_oklch,var(--pink)_45%,transparent),color-mix(in_oklch,var(--accent)_14%,transparent)_55%,transparent)] blur-2xl"
           />
 
-          <div className="relative flex flex-col gap-5">
-            <div className="card-in relative" style={delay(320)}>
-              <div className="float-soft">
-                <ProfileCodeCard profile={profile} />
-              </div>
-              {profile.availability?.badge && (
+          <div className="card-in relative mx-auto max-w-sm lg:max-w-none" style={delay(200)}>
+            {/* Depth: an offset outline card and a dot pattern behind the photo. */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 translate-x-4 translate-y-4 rotate-3 rounded-[2rem] border border-accent/40"
+            />
+            <div
+              aria-hidden="true"
+              className="dot-grid absolute -right-6 -bottom-6 size-32 rounded-2xl opacity-60"
+            />
+
+            <div className="photo-ring group/photo relative -rotate-2 rounded-[2rem] p-[2px] shadow-[0_40px_80px_-40px_var(--accent)] transition-[rotate] duration-500 hover:rotate-0">
+              <div className="relative aspect-[4/5] overflow-hidden rounded-[calc(2rem-2px)] bg-surface">
+                <Image
+                  src="/profile/usan.jpg"
+                  alt={`Portrait of ${profile.name}`}
+                  fill
+                  priority
+                  sizes="(min-width: 1024px) 40vw, 384px"
+                  className="object-cover object-[50%_25%] transition-[scale] duration-700 group-hover/photo:scale-[1.04]"
+                />
                 <div
                   aria-hidden="true"
-                  style={delay(900)}
-                  className="card-in absolute -top-14 -right-2 flex size-24 -rotate-6 items-center justify-center rounded-full bg-accent p-3 text-center font-display text-sm leading-[1.05] font-extrabold text-accent-fg uppercase shadow-lg lg:-right-6"
-                >
-                  <span>
-                    {profile.availability.badge.split(" ").map((word, i) => (
-                      <span key={i} className="block">
-                        {word}
-                      </span>
-                    ))}
+                  className="absolute inset-0 bg-[linear-gradient(to_top,color-mix(in_oklch,var(--bg)_75%,transparent)_0%,transparent_35%),linear-gradient(140deg,color-mix(in_oklch,var(--accent)_20%,transparent),transparent_45%)]"
+                />
+              </div>
+            </div>
+
+            {currentJob && (
+              <div className="card-in absolute top-8 -right-3 z-10 sm:-right-6" style={delay(760)}>
+                <p className="float-soft rounded-2xl border border-border bg-surface/75 px-4 py-2.5 shadow-xl shadow-black/40 backdrop-blur-md">
+                  <span className="block font-mono text-[0.625rem] tracking-widest text-muted uppercase">
+                    Currently at
                   </span>
-                </div>
-              )}
+                  <span className="block text-sm font-semibold">{currentJob.company}</span>
+                </p>
+              </div>
+            )}
+            {profile.availability && (
+              <div className="card-in absolute bottom-8 -left-3 z-10 sm:-left-6" style={delay(900)}>
+                <p className="float-soft flex items-center gap-2.5 rounded-full border border-border bg-surface/75 px-4 py-2.5 text-sm font-semibold shadow-xl shadow-black/40 backdrop-blur-md [animation-delay:1.8s]">
+                  <span
+                    aria-hidden="true"
+                    className="pulse-ring relative size-2 shrink-0 rounded-full bg-accent text-accent"
+                  />
+                  {profile.availability.status}
+                </p>
+              </div>
+            )}
+            {profile.availability?.badge && (
+              <div
+                aria-hidden="true"
+                className="card-in absolute -top-8 -left-5 z-10 sm:-left-8"
+                style={delay(1040)}
+              >
+                <RotatingBadge text={profile.availability.badge} />
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Bento strip under the hero: the profile as code, and what I am doing now. */}
+        <div className="grid gap-5 lg:col-span-12 lg:grid-cols-12 lg:pt-6">
+          <div className="lg:col-span-5" data-reveal style={delay(0, "reveal")}>
+            <div className="h-full [&>figure]:h-full">
+              <ProfileCodeCard profile={profile} />
             </div>
-            <div className="card-in" style={delay(520)}>
-              <NowCard items={profile.now} stats={getHeroStats()} />
-            </div>
+          </div>
+          <div className="lg:col-span-7" data-reveal style={delay(140, "reveal")}>
+            <NowCard items={profile.now} stats={getHeroStats()} wide />
           </div>
         </div>
       </Container>
     </section>
+  );
+}
+
+/** Round badge with its text running around the edge; the ring turns slowly. */
+function RotatingBadge({ text }: { text: string }) {
+  const label = `${text} • ${text} • `.toUpperCase();
+
+  return (
+    <div className="relative flex size-24 items-center justify-center rounded-full bg-accent shadow-[0_12px_36px_-10px_var(--accent)] sm:size-28">
+      <svg viewBox="0 0 120 120" className="spin-slow absolute inset-0 size-full text-accent-fg">
+        <defs>
+          <path id="badge-circle" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0" />
+        </defs>
+        <text className="fill-current font-mono text-[10.5px] font-bold tracking-[0.12em]">
+          <textPath href="#badge-circle" textLength="275">
+            {label}
+          </textPath>
+        </text>
+      </svg>
+      <ArrowUpRight className="size-7 text-accent-fg" strokeWidth={2.5} />
+    </div>
   );
 }
