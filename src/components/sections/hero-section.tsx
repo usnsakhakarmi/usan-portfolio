@@ -54,7 +54,7 @@ export function HeroSection({ title }: Omit<HomeSection, "id">) {
               // Surname in outline on its own line, sized to fit the column.
               <span
                 style={delay(520)}
-                className="wipe-in mt-2 block text-[clamp(2.5rem,0.25rem+11vw,6.5rem)] leading-none font-semibold tracking-[-0.005em] text-bg [-webkit-text-stroke:3px_var(--accent)] [paint-order:stroke_fill] lg:text-[clamp(4rem,0.25rem+6.8vw,6.5rem)]"
+                className="wipe-in mt-2 block text-[clamp(2.5rem,0.25rem+11vw,6.5rem)] leading-none font-semibold tracking-[-0.005em] text-bg [-webkit-text-stroke:3px_var(--accent)] [paint-order:stroke_fill] lg:text-[clamp(3.25rem,0.25rem+4.2vw,4.75rem)]"
               >
                 {restOfName.trim()}
               </span>
@@ -152,7 +152,10 @@ export function HeroSection({ title }: Omit<HomeSection, "id">) {
             className="glow-breathe pointer-events-none absolute -inset-x-16 -top-24 bottom-0 bg-[radial-gradient(closest-side,color-mix(in_oklch,var(--pink)_45%,transparent),color-mix(in_oklch,var(--accent)_14%,transparent)_55%,transparent)] blur-2xl"
           />
 
-          <div className="card-in relative mx-auto max-w-sm lg:max-w-none" style={delay(200)}>
+          <div
+            className="card-in relative mx-auto max-w-sm lg:mr-4 lg:max-w-[26rem]"
+            style={delay(200)}
+          >
             {/* Depth: an offset outline card and a dot pattern behind the photo. */}
             <div
               aria-hidden="true"
@@ -234,7 +237,7 @@ function RotatingBadge({ text }: { text: string }) {
   const label = `${text} • ${text} • `.toUpperCase();
 
   return (
-    <div className="relative flex size-24 items-center justify-center rounded-full bg-accent shadow-[0_12px_36px_-10px_var(--accent)] sm:size-28">
+    <div className="relative flex size-20 items-center justify-center rounded-full bg-accent shadow-[0_12px_36px_-10px_var(--accent)] sm:size-24">
       <svg viewBox="0 0 120 120" className="spin-slow absolute inset-0 size-full text-accent-fg">
         <defs>
           <path id="badge-circle" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0" />
@@ -245,7 +248,7 @@ function RotatingBadge({ text }: { text: string }) {
           </textPath>
         </text>
       </svg>
-      <ArrowUpRight className="size-7 text-accent-fg" strokeWidth={2.5} />
+      <ArrowUpRight className="size-6 text-accent-fg" strokeWidth={2.5} />
     </div>
   );
 }

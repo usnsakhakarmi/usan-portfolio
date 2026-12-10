@@ -3,8 +3,12 @@ import { getProfile, getSocials, type HomeSection } from "@/lib/content";
 import { delay } from "@/lib/utils";
 import { Container } from "@/components/ui/container";
 
-/** "https://www.linkedin.com/in/name/" → "linkedin.com/in/name". */
-const displayUrl = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+/** "https://www.linkedin.com/in/name/" → "linkedin.com/in/name"; query strings are dropped. */
+const displayUrl = (url: string) =>
+  url
+    .replace(/^https?:\/\/(www\.)?/, "")
+    .replace(/[?#].*$/, "")
+    .replace(/\/$/, "");
 
 /** Closing call to action. Unlike other sections it has no number heading. */
 export function ContactSection({ title }: Omit<HomeSection, "id">) {
@@ -16,7 +20,7 @@ export function ContactSection({ title }: Omit<HomeSection, "id">) {
       <Container>
         <div className="grid gap-12 border-t border-border pt-20 md:pt-28 lg:grid-cols-12 lg:items-center lg:gap-10">
           <div className="lg:col-span-7">
-            <h2 className="font-display text-[clamp(3.25rem,1.5rem+6.5vw,6.5rem)] leading-[0.95] font-bold tracking-[-0.025em]">
+            <h2 className="font-display text-[clamp(3rem,1.5rem+4vw,4.5rem)] leading-[0.95] font-bold tracking-[-0.025em]">
               {/* Two-stage reveal: each line rises from behind its own baseline. */}
               <span data-reveal="mask" className="block">
                 <span>Let&rsquo;s work</span>

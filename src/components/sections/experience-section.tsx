@@ -67,7 +67,8 @@ function RoleHighlights({ highlights, chips }: { highlights: string[]; chips: Re
  * node sits on the rail next to its card. Each row draws the line from its own node to the next
  * row's node: it leaves sideways, sweeps down, then drops straight into the next node. The
  * curve takes a fixed share of the run, so it keeps its shape whatever the card heights are.
- * Mobile collapses to a straight rail on the left.
+ * Below lg the rows still alternate: node and year swap sides, the line runs down beside the
+ * card, then curves across the gap into the next node on the other side.
  */
 const RAIL_WIDTH = 176; // lg:grid-cols-[1fr_11rem_1fr]
 const NODE_SIZE = 56; // size-14 halo; the coloured disc inside is size-10
@@ -87,21 +88,24 @@ const cardSide = (i: number): Side => (i % 2 === 0 ? "left" : "right");
 /** The node hugs its card, so it sits on the same side of the rail. */
 const nodeSide = cardSide;
 
+/** Column placement per side: mobile first, then the desktop [card | rail | year] grid. */
 const layout = {
   left: {
-    card: "lg:col-start-1",
-    meta: "lg:col-start-3 lg:pl-8",
-    node: "lg:justify-start",
+    grid: "grid-cols-[2.75rem_1fr]",
+    card: "col-start-2 lg:col-start-1",
+    meta: "col-start-2 lg:col-start-3 lg:pl-8",
+    node: "col-start-1 lg:col-start-2 lg:justify-start",
   },
   right: {
-    card: "lg:col-start-3",
-    meta: "lg:col-start-1 lg:pr-8 lg:text-right",
-    node: "lg:justify-end",
+    grid: "grid-cols-[1fr_2.75rem]",
+    card: "col-start-1 lg:col-start-3",
+    meta: "col-start-1 text-right lg:col-start-1 lg:pr-8",
+    node: "col-start-2 justify-end lg:col-start-2",
   },
 } as const;
 
-const rowGrid =
-  "relative grid grid-cols-[2.75rem_1fr] gap-x-3 lg:grid-cols-[1fr_11rem_1fr] lg:gap-x-0";
+const rowGrid = (side: Side) =>
+  cn("relative grid gap-x-3 lg:grid-cols-[1fr_11rem_1fr] lg:gap-x-0", layout[side].grid);
 
 function Connector({ from, accent = "violet" }: { from: Side; accent?: "violet" | "pink" }) {
   const gradientId = `timeline-bend-${accent}`;
@@ -178,14 +182,37 @@ function Connector({ from, accent = "violet" }: { from: Side; accent?: "violet" 
           </span>
         </span>
       </div>
-      {/* Mobile: a straight dashed rail. */}
-      <span
+      {/*
+       * Mobile: drop beside the card, then an S-curve across the row gap (pb-12) into the next
+       * node, which sits 1.375rem below the next row top. Mirrored when starting on the right.
+       */}
+      <div
         aria-hidden="true"
         className={cn(
-          "tl-draw absolute top-[1.375rem] left-[1.375rem] h-full -translate-x-px border-l-2 border-dashed lg:hidden",
-          accent === "pink" ? "border-pink/70" : "border-accent/70",
+          "tl-draw pointer-events-none absolute inset-x-[1.375rem] top-[1.375rem] -bottom-[1.375rem] lg:hidden",
+          accent === "pink" ? "text-pink/80" : "text-accent/80",
+          from === "right" && "-scale-x-100",
         )}
-      />
+      >
+        <span
+          className="absolute top-0 bottom-[4.375rem] left-0 w-0.5 -translate-x-1/2"
+          style={{ backgroundImage: dashes }}
+        />
+        <svg
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          className="absolute bottom-0 left-0 h-[4.375rem] w-full overflow-visible"
+        >
+          <path
+            d="M 0 0 C 0 70, 100 30, 100 100"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={LINE.width}
+            strokeDasharray={`${LINE.dash} ${LINE.gap}`}
+            vectorEffect="non-scaling-stroke"
+          />
+        </svg>
+      </div>
     </>
   );
 }
@@ -379,23 +406,18 @@ export function ExperienceSection({ index, title, subtitle }: Omit<HomeSection, 
     <Section id="experience" index={index} title={title} subtitle={subtitle}>
       {/* "What's next" invitation above the newest role, only while open to new work. */}
       {availability && (
-        <div className={cn(rowGrid, "pb-12 lg:pb-16")}>
-          <div
-            className={cn(
-              "col-start-1 row-start-1 flex lg:col-start-2 lg:pt-6",
-              layout[nextSide].node,
-            )}
-          >
+        <div className={cn(rowGrid(nextSide), "pb-12 lg:pb-16")}>
+          <div className={cn("row-start-1 flex lg:pt-6", layout[nextSide].node)}>
             <Node variant="next">?</Node>
           </div>
           <div
             data-reveal="fade"
             style={delay(200, "reveal")}
             className={cn(
-              "col-start-2 row-start-1 self-center lg:self-start lg:pt-[2.125rem]",
+              "row-start-1 self-center lg:self-start lg:pt-[2.125rem]",
               nextSide === "right"
-                ? "lg:col-start-3 lg:pl-5"
-                : "lg:col-start-1 lg:pr-5 lg:text-right",
+                ? "col-start-1 text-right lg:col-start-3 lg:pl-5 lg:text-left"
+                : "col-start-2 lg:col-start-1 lg:pr-5 lg:text-right",
             )}
           >
             <p className="font-mono text-[0.625rem] tracking-widest text-pink uppercase">Next</p>
@@ -422,14 +444,9 @@ export function ExperienceSection({ index, title, subtitle }: Omit<HomeSection, 
           return (
             <li
               key={`${job.company}-${job.start}`}
-              className={cn(rowGrid, !isLast && "pb-12 lg:pb-16")}
+              className={cn(rowGrid(side), !isLast && "pb-12 lg:pb-16")}
             >
-              <div
-                className={cn(
-                  "relative col-start-1 row-start-1 flex lg:col-start-2 lg:pt-6",
-                  layout[side].node,
-                )}
-              >
+              <div className={cn("relative row-start-1 flex lg:pt-6", layout[side].node)}>
                 <Node live={i === 0 && job.end === null}>{String(i + 1).padStart(2, "0")}</Node>
                 {isLast && (
                   <span
@@ -447,7 +464,7 @@ export function ExperienceSection({ index, title, subtitle }: Omit<HomeSection, 
               <div
                 data-reveal
                 style={delay(180, "reveal")}
-                className={cn("col-start-2 row-start-1 lg:pt-7", layout[side].meta)}
+                className={cn("row-start-1 lg:pt-7", layout[side].meta)}
               >
                 <p>
                   <span className="sr-only">{formatDateRange(job.start, job.end)}</span>
@@ -477,10 +494,7 @@ export function ExperienceSection({ index, title, subtitle }: Omit<HomeSection, 
                 // Cards slide in from their own side of the timeline.
                 data-reveal={side}
                 style={delay(80, "reveal")}
-                className={cn(
-                  "col-start-2 row-start-2 mt-5 lg:row-start-1 lg:mt-0",
-                  layout[side].card,
-                )}
+                className={cn("row-start-2 mt-5 lg:row-start-1 lg:mt-0", layout[side].card)}
               >
                 <JobCard job={job} />
               </div>

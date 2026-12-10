@@ -5,7 +5,7 @@ export const socials: Social[] = [
   {
     id: "github",
     label: "GitHub",
-    url: "https://github.com/sakhakarmiusan",
+    url: "https://github.com/usnsakhakarmi?tab=repositories",
   },
   {
     id: "linkedin",

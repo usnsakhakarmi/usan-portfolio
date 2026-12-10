@@ -25,7 +25,7 @@ export function Section({ id, index, title, subtitle, className, children }: Sec
         >
           <p
             aria-hidden="true"
-            className="font-display text-[clamp(3.25rem,2.25rem+6vw,6.5rem)] leading-none font-medium tracking-tight text-bg [-webkit-text-stroke:3px_var(--accent)] [paint-order:stroke_fill]"
+            className="font-display text-[clamp(3rem,2rem+3.5vw,4.25rem)] leading-none font-medium tracking-tight text-bg [-webkit-text-stroke:3px_var(--accent)] [paint-order:stroke_fill]"
           >
             {String(index).padStart(2, "0")}
           </p>
