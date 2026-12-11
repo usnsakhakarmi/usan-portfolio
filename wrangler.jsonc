@@ -1,6 +1,6 @@
 {
   // Static site: Cloudflare serves the files from `pnpm build` (out/). No server code.
-  "name": "portfolio",
+  "name": "usan-portfolio",
   "compatibility_date": "2026-12-08",
   "assets": {
     "directory": "./out",
