@@ -6,4 +6,9 @@
     "directory": "./out",
     "not_found_handling": "404-page",
   },
+  // Custom domains stay attached on every deploy.
+  "routes": [
+    { "pattern": "usansakhakarmi.com.np", "custom_domain": true },
+    { "pattern": "www.usansakhakarmi.com.np", "custom_domain": true },
+  ],
 }
